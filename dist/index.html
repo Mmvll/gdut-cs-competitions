@@ -26,7 +26,6 @@ button,input{font:inherit;color:inherit}
 header{background:var(--ice)}
 .hero{padding-top:clamp(28px,5vw,56px);padding-bottom:clamp(20px,3vw,36px);display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:end}
 h1{font:500 clamp(34px,5.2vw,54px)/1.1 var(--serif);margin:0 0 16px;letter-spacing:-.01em}
-.lede{margin:0;color:var(--mute);max-width:46ch}
 .meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute)}
 .meta b{color:var(--ink);font-weight:600}
 .next{background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:24px 26px}
@@ -86,6 +85,8 @@ main .in{padding-top:22px;padding-bottom:64px}
 .tag.lv{border-color:var(--mute);color:var(--ink);font-weight:500}
 .tag.must{background:var(--pinkBg);color:var(--pinkInk);border-color:transparent}
 .side{display:flex;align-items:center;gap:10px}
+.go{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;white-space:nowrap}
+.go:hover{border-color:var(--ink)}
 .ai{font-size:12px;padding:3px 9px;border-radius:6px;white-space:nowrap;font-weight:500}
 .ai.yes{background:var(--pinkBg);color:var(--pinkInk)}
 .ai.part{box-shadow:inset 0 0 0 1px var(--pinkInk);color:var(--pinkInk)}
@@ -125,7 +126,6 @@ footer b{color:var(--ink);font-weight:600}
   <div class="in hero">
     <div>
       <h1>计算机竞赛报名提醒</h1>
-      <p class="lede">按广东工业大学竞赛级别细则（2025 修订版）整理的竞赛，计算机专业能参加的为主，另加其他学科里允许用 AI 的。日期和倒计时都按北京时间。</p>
       <div class="meta" id="meta"></div>
     </div>
     <div class="next" id="next" aria-live="polite"></div>
@@ -154,7 +154,6 @@ footer b{color:var(--ink);font-weight:600}
   <div class="in">
     <div class="sum">
       <span id="count"></span>
-      <button class="btn" id="exportAll">导出筛选结果到日历 .ics</button>
     </div>
     <div id="list"></div>
   </div>
@@ -305,21 +304,21 @@ const link=(t,u)=>safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener"
 function item(c){
   const i=info(c),s=isProj(c)?ST.proj:(ST[c.dtype]||ST.tbd);
   const wcls=!c.date?'t':hot(c)?'hot':isProj(c)?'p':'';
-  const when=c.date?(c.date.length===10?`${+c.date.slice(5,7)}月${+c.date.slice(8)}日`:`${+c.date.slice(5,7)}月`)+' · '+s[0]:'';
+  const when=c.date?(c.date.length===10?`${+c.date.slice(5,7)}月${+c.date.slice(8)}日`:`${+c.date.slice(5,7)}月`):'';
   const site=safeUrl(c.site);
-  const siteBtn=site?`<a class="btn" href="${esc(site)}" target="_blank" rel="noopener">官网</a>`
-    :`<a class="btn" href="https://www.baidu.com/s?wd=${encodeURIComponent(c.name+' 官网')}" target="_blank" rel="noopener">搜官网</a>`;
+  const siteBtn=site?`<a class="go" href="${esc(site)}" target="_blank" rel="noopener">官网</a>`
+    :`<a class="go" href="https://www.baidu.com/s?wd=${encodeURIComponent(c.name+' 官网')}" target="_blank" rel="noopener">搜官网</a>`;
   const cal=c.date?`<button class="btn" data-ics="${esc(c.id)}">加到日历 .ics</button><a class="btn" href="${esc(gcal(c))}" target="_blank" rel="noopener">Google 日历</a>`:'';
   const open=opened.has(c.id);
   return `<article class="item${open?' open':''}" id="c-${esc(c.id)}">
     <div class="head" role="button" tabindex="0" aria-expanded="${open}" data-open="${esc(c.id)}">
-      <div class="when ${wcls}"><strong>${esc(i.txt)}<small>${esc(i.unit)}</small></strong><span>${esc(when)}</span></div>
+      <div class="when ${wcls}"><strong>${esc(i.txt)}<small>${esc(i.unit)}</small></strong>${when?`<span>${esc(when)}</span><span>${s[0]}</span>`:""}</div>
       <div>
         <div class="nm">${esc(c.name)}</div>
         ${c.topic?`<div class="sub">${esc(c.topic)}</div>`:''}
         <div class="tags"><span class="tag lv">${esc(c.level)}</span>${c.plevel&&c.plevel!=='-'?`<span class="tag">省赛 ${esc(c.plevel)}</span>`:''}<span class="tag">${esc(CATS[c.cat]||'')}</span>${c.must?'<span class="tag must">必收</span>':''}</div>
       </div>
-      <div class="side"><span class="ai ${esc(c.ai||'unk')}">${AI[c.ai]||AI.unk}</span>
+      <div class="side">${siteBtn}<span class="ai ${esc(c.ai||'unk')}">${AI[c.ai]||AI.unk}</span>
         <button class="star" data-star="${esc(c.id)}" aria-pressed="${stars.has(c.id)}" aria-label="关注">${stars.has(c.id)?'★':'☆'}</button>
         <svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
     </div>
@@ -332,7 +331,7 @@ function item(c){
         <div class="fact"><h4>能不能用 AI · ${AI[c.ai]||AI.unk}</h4><p>${esc(c.aiNote||'未见官方说明')}</p>${c.aiSrc?`<small>依据：${link(c.aiSrc,c.aiUrl)}</small>`:''}</div>
         <div class="fact"><h4>学校认定</h4><p>${esc(c.level)}${c.prov?`；对应省赛 ${esc(c.prov)}${c.plevel&&c.plevel!=='-'?`（${esc(c.plevel)}）`:''}`:''}</p>${c.note?`<small>${esc(c.note)}</small>`:''}</div>
       </div>
-      <div class="acts">${siteBtn}${cal}</div>
+      ${cal?`<div class="acts">${cal}</div>`:''}
     </div>
   </article>`;
 }
@@ -348,7 +347,7 @@ function top(){
   $('#meta').innerHTML=`<span><b>${n}</b> 项比赛</span><span><b>${data.filter(c=>c.must).length}</b> 项必收</span><span><b>${dated}</b> 项有日期</span><span><b>${aiok}</b> 项能用 AI</span>`;
   $('#checked').innerHTML=`数据核对于 <b>${esc(checked)}</b>。比赛通知每年都会变，报名前请再看一眼官网。`;
   const up=data.filter(c=>c.date&&c.date.length===10&&info(c).days>=0).sort((a,b)=>sortKey(a)-sortKey(b))[0];
-  if(up){const i=info(up);$('#next').innerHTML=`<div class="k">最近的截止${isProj(up)?'（推算）':''}</div><div class="n">${esc(up.name)}</div>
+  if(up){const i=info(up);$('#next').innerHTML=`<div class="k">最近${isProj(up)?'（推算）':''}</div><div class="n">${esc(up.name)}</div>
     <div class="c"><strong class="${i.days<=30?'hot':''}">${esc(i.txt)}</strong><span>${esc(i.unit)}${i.unit?' · ':''}${esc(fmt(up.date))} ${esc(up.what||'')}</span></div>`}
   // 时间轴
   const b=bjNow();let y=b.getUTCFullYear(),m=b.getUTCMonth();const cols=[];
@@ -385,6 +384,7 @@ async function save(name,text){
 
 function toggle(id){opened.has(id)?opened.delete(id):opened.add(id);const el=document.getElementById('c-'+id);if(el){el.classList.toggle('open');el.querySelector('.head').setAttribute('aria-expanded',opened.has(id))}}
 document.addEventListener('click',e=>{
+  if(e.target.closest('a'))return;
   const t=e.target.closest('button,[data-open]');if(!t)return;
   if(t.dataset.star){e.stopPropagation();const id=t.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();t.setAttribute('aria-pressed',stars.has(id));t.textContent=stars.has(id)?'★':'☆';if(st.star)render();return}
   if(t.dataset.open){toggle(t.dataset.open);return}
@@ -396,7 +396,6 @@ document.addEventListener('click',e=>{
   if(t.dataset.cat){st.cat.has(t.dataset.cat)?st.cat.delete(t.dataset.cat):st.cat.add(t.dataset.cat);t.setAttribute('aria-pressed',st.cat.has(t.dataset.cat));render();return}
   const map={fMust:'must',fAi:'ai',fStar:'star',fDated:'dated'};
   if(map[t.id]){st[map[t.id]]=!st[map[t.id]];t.setAttribute('aria-pressed',st[map[t.id]]);render();return}
-  if(t.id==='exportAll'){const l=data.filter(match).filter(c=>c.date);if(!l.length){toast('当前筛选里没有带日期的比赛');return}save('计算机竞赛截止日期.ics',ics(l))}
 });
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('[data-open]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();toggle(t.dataset.open)}});
 $('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
