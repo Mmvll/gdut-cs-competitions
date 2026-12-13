@@ -101,9 +101,11 @@ main .in{padding-top:22px;padding-bottom:64px}
 .item.open .body{display:block}
 @media(max-width:640px){.body{padding-left:0}}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 28px;margin-bottom:16px}
-.fact h4{margin:0 0 4px;font:500 14px var(--serif);color:var(--mute)}
+.fact h4{margin:0 0 6px;font:500 14px var(--serif);color:var(--mute);display:flex;align-items:center;gap:6px}
+.fact h4 svg{width:16px;height:16px;flex:none;color:var(--pinkInk)}
 .fact p{margin:0;font-size:15px}
-.ln{list-style:none;margin:0;padding:0;font-size:15px}.ln li+li{margin-top:2px}
+.ln{list-style:none;margin:0;padding:0;font-size:15px}.ln li{position:relative;padding-left:14px}.ln li+li{margin-top:3px}
+.ln li::before{content:"·";position:absolute;left:2px;top:0;color:var(--pinkInk);font-weight:700}
 .fact small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 .dbox{background:var(--soft);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:15px}
 .dbox b{font-weight:600}
@@ -224,6 +226,14 @@ function match(c){
   if(st.q){const h=[c.name,c.prov,c.note,c.topic,c.deliver,CATS[c.cat]].join(' ').toLowerCase();if(!st.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
   return true;
 }
+// 详情标题的小图标
+const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={
+  topic:svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/>'),
+  deliver:svg('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>'),
+  ai:svg('<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8z"/>'),
+  level:svg('<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5"/>')
+};
 // 按句号、分号、逗号分行（括号里的不拆）
 function split(t){const out=[];let cur='',d=0;for(const ch of String(t)){if('（('.includes(ch))d++;if('）)'.includes(ch))d=Math.max(0,d-1);
   if(!d&&'；;。，,'.includes(ch)){if(cur.trim())out.push(cur.trim());cur='';continue}cur+=ch}if(cur.trim())out.push(cur.trim());return out}
@@ -254,10 +264,10 @@ function item(c){
       <div class="dbox"><b>${c.date?esc(fmt(c.date))+'　'+esc(c.what||''):'下一届日期待官方公布'}</b><span class="st ${s[1]}">${s[0]}</span>
         <p>${esc(c.ref||'')}${c.src?`　来源：${link(c.src,c.srcUrl)}`:''}</p></div>
       <div class="facts">
-        <div class="fact"><h4>考什么</h4>${lines(c.topic||'—')}</div>
-        <div class="fact"><h4>要做 / 要交什么</h4>${lines(c.deliver||'—')}</div>
-        <div class="fact"><h4>能不能用 AI · ${AI[c.ai]||AI.unk}</h4>${lines(c.aiNote||'未见官方说明')}${c.aiSrc?`<small>依据：${link(c.aiSrc,c.aiUrl)}</small>`:''}</div>
-        <div class="fact"><h4>学校认定</h4>${lines([c.level,c.prov?`对应省赛：${c.prov}${c.plevel&&c.plevel!=='-'?`（${c.plevel}）`:''}`:''].filter(Boolean))}${c.note?`<small>${esc(c.note)}</small>`:''}</div>
+        <div class="fact"><h4>${IC.topic}考什么</h4>${lines(c.topic||'—')}</div>
+        <div class="fact"><h4>${IC.deliver}要做 / 要交什么</h4>${lines(c.deliver||'—')}</div>
+        <div class="fact"><h4>${IC.ai}能不能用 AI · ${AI[c.ai]||AI.unk}</h4>${lines(c.aiNote||'未见官方说明')}${c.aiSrc?`<small>依据：${link(c.aiSrc,c.aiUrl)}</small>`:''}</div>
+        <div class="fact"><h4>${IC.level}学校认定</h4>${lines([c.level,c.prov?`对应省赛：${c.prov}${c.plevel&&c.plevel!=='-'?`（${c.plevel}）`:''}`:''].filter(Boolean))}${c.note?`<small>${esc(c.note)}</small>`:''}</div>
       </div>
     </div>
   </article>`;
