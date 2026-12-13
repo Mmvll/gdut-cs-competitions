@@ -111,7 +111,7 @@ main .in{padding-top:22px;padding-bottom:64px}
 .dbox b{font-weight:600}
 .dbox .st{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:1px}
 .st.o{background:var(--ink);color:var(--bg)}.st.p{box-shadow:inset 0 0 0 1px var(--mute);color:var(--mute)}.st.t{color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
-.dbox p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.dbox .ln{margin-top:8px;color:var(--mute);font-size:14px}
 .empty{padding:48px 0;text-align:center;color:var(--mute)}
 
 footer{background:var(--ice);font-size:14px;color:var(--mute)}
@@ -262,12 +262,12 @@ function item(c){
     </div>
     <div class="body">
       <div class="dbox"><b>${c.date?esc(fmt(c.date))+'　'+esc(c.what||''):'下一届日期待官方公布'}</b><span class="st ${s[1]}">${s[0]}</span>
-        <p>${esc(c.ref||'')}${c.src?`　来源：${link(c.src,c.srcUrl)}`:''}</p></div>
+        ${c.ref||c.src?`<ul class="ln">${split(c.ref||'').map(x=>`<li>${esc(x)}</li>`).join('')}${c.src?`<li>来源：${link(c.src,c.srcUrl)}</li>`:''}</ul>`:''}</div>
       <div class="facts">
         <div class="fact"><h4>${IC.topic}考什么</h4>${lines(c.topic||'—')}</div>
         <div class="fact"><h4>${IC.deliver}要做 / 要交什么</h4>${lines(c.deliver||'—')}</div>
         <div class="fact"><h4>${IC.ai}能不能用 AI · ${AI[c.ai]||AI.unk}</h4>${lines(c.aiNote||'未见官方说明')}${c.aiSrc?`<small>依据：${link(c.aiSrc,c.aiUrl)}</small>`:''}</div>
-        <div class="fact"><h4>${IC.level}学校认定</h4>${lines([c.level,c.prov?`对应省赛：${c.prov}${c.plevel&&c.plevel!=='-'?`（${c.plevel}）`:''}`:''].filter(Boolean))}${c.note?`<small>${esc(c.note)}</small>`:''}</div>
+        <div class="fact"><h4>${IC.level}学校认定</h4>${lines([c.level,c.plevel&&c.plevel!=='-'?`省赛：${c.plevel}`:''].filter(Boolean))}${c.note?`<small>${esc(c.note)}</small>`:''}</div>
       </div>
     </div>
   </article>`;
