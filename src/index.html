@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计算机竞赛报名提醒</title>
+<meta name="claude:search" content="面向广东工业大学计算机专业学生的竞赛报名提醒页。按报名截止日期排序列出学校认定的计算机类竞赛，显示倒计时、学校认定级别和对应省赛级别，可按级别和方向筛选、搜索，并把截止日期加到日历。类似竞赛日历或报名倒计时清单。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#5b6168,#9fb3a8);
+--line:light-dark(#e3e6e8,#1d3328);--card:light-dark(#ffffff,#0c1d14);--mist:light-dark(#eafaf2,#0f2a1c);
+--green:#00a862;--greenInk:light-dark(#007a47,#4ee39b);--amber:light-dark(#9a5b00,#ffc266);--amberBg:light-dark(#fff4e0,#2b2010);
+--gray:light-dark(#6b7280,#94a3a0);--grayBg:light-dark(#f2f3f5,#16241d);--red:light-dark(#c62828,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--greenInk)}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--green);color:#fff}
+header .wrap{padding-top:28px;padding-bottom:24px;display:grid;gap:18px;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:end}
+h1{font:700 clamp(30px,5vw,48px)/1.05 "Space Grotesk","Noto Sans SC",sans-serif;margin:0 0 10px}
+header p{margin:0;max-width:60ch;opacity:.95}
+.next{background:#fff;color:#0b0b10;border-radius:14px;padding:16px 18px}
+.next small{color:#4a5157;display:block}
+.next b{display:block;font:700 20px/1.25 "Noto Sans SC",sans-serif;margin:4px 0}
+.next .big{font:700 44px/1 "Space Grotesk",sans-serif;color:#007a47}
+.next .big span{font-size:16px;font-weight:500;color:#4a5157;margin-left:6px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;opacity:.95;margin-top:12px}
+@media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{padding-top:12px;padding-bottom:12px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#q{flex:1 1 220px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card);font-size:16px}
+.chip{min-height:36px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip:focus-visible,button:focus-visible,a:focus-visible,#q:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.lbl{font-size:13px;color:var(--mute);margin-right:2px}
+@media(max-width:600px){.bar{position:static}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{flex:none}}
+main .wrap{padding-top:18px;padding-bottom:40px}
+.summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;color:var(--mute);font-size:14px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-decoration:none;color:var(--ink);font-size:14px}
+.btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.card.soon{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset}
+.top{display:flex;gap:10px;justify-content:space-between;align-items:start}
+.card h3{margin:0;font:600 17px/1.35 "Noto Sans SC",sans-serif}
+.star{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:18px;line-height:1;color:var(--mute)}
+.star[aria-pressed=true]{color:#e0a100;border-color:#e0a100}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;padding:2px 8px;border-radius:6px;background:var(--grayBg);color:var(--ink)}
+.tag.lv{background:var(--mist);color:var(--greenInk);font-weight:600}
+.tag.must{background:var(--ink);color:var(--bg)}
+.prov{font-size:13px;color:var(--mute)}
+.date{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;padding:10px 12px;border-radius:10px;background:var(--mist)}
+.date.proj{background:var(--amberBg)}
+.date.tbd{background:var(--grayBg)}
+.cd{font:700 30px/1 "Space Grotesk",sans-serif;color:var(--greenInk);grid-row:span 2}
+.date.proj .cd{color:var(--amber)}
+.date.tbd .cd{color:var(--gray);font-size:18px}
+.cd small{font-size:13px;font-weight:500;margin-left:3px}
+.dl{font-weight:600;font-size:14px}
+.ds{font-size:12px;color:var(--mute)}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:6px;vertical-align:1px}
+.b-open{background:var(--green);color:#fff}.b-proj{background:var(--amber);color:var(--bg)}.b-tbd{background:var(--gray);color:var(--bg)}
+.ref{font-size:14px;margin:0}
+.src{font-size:12px;color:var(--mute);margin:0}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+footer .wrap{padding-top:18px;padding-bottom:28px;display:grid;gap:6px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(92vw,520px);display:none;z-index:20}
+@media(prefers-reduced-motion:no-preference){.card{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>计算机竞赛报名提醒</h1>
+      <p>按广东工业大学《大学生竞赛级别细则（2025 修订版）》整理的计算机专业能参加的比赛，按截止日期排好，标出学校认定级别和对应省赛级别。</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="next" id="next" aria-live="polite"></div>
+  </div>
+</header>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="row">
+      <input id="q" type="search" placeholder="搜索比赛名称，如 蓝桥、建模、安全" aria-label="搜索比赛">
+      <button class="chip" id="fMust" aria-pressed="false">只看必收 15 项</button>
+      <button class="chip" id="fStar" aria-pressed="false">只看我的关注</button>
+      <button class="chip" id="fDated" aria-pressed="false">只看有日期的</button>
+    </div>
+    <div class="row chips" id="levels"><span class="lbl">级别</span></div>
+    <div class="row chips" id="cats"><span class="lbl">方向</span></div>
+  </div>
+</div>
+
+<main>
+  <div class="wrap">
+    <div class="summary">
+      <span id="count"></span>
+      <button class="btn" id="exportAll">把筛选结果的日期导出为 .ics</button>
+    </div>
+    <div class="grid" id="list"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="legend">
+      <span><span class="badge b-open">报名中</span> 下一届已开放报名（官方）</span>
+      <span><span class="badge b-proj">推算</span> 按上一届官方日期推算，下一届以官方通知为准</span>
+      <span><span class="badge b-tbd">待公布</span> 暂无可靠日期</span>
+    </div>
+    <div id="checked"></div>
+    <div>级别来自学校细则附件 1；日期来源写在每张卡片上。"推算"只是提醒你什么时候该去看官网，不代表官方日期。</div>
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script>
+{
+const LEVELS=['特级','一级','二级','三A级','三B级'];
+const CATS={prog:'程序设计',soft:'软件开发',ai:'人工智能与数据',math:'数学建模',sec:'网络与安全',hw:'嵌入式与硬件',robot:'机器人',inno:'创新创业',other:'其他'};
+const data=window.COMPETITIONS||[];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https?:\/\//.test(u||'')?u:'';
+let stars=new Set();
+try{stars=new Set(JSON.parse(localStorage.getItem('cs-comp-stars')||'[]'))}catch(e){}
+const saveStars=()=>{try{localStorage.setItem('cs-comp-stars',JSON.stringify([...stars]))}catch(e){}};
+const st={q:'',must:false,star:false,dated:false,lv:new Set(),cat:new Set()};
+
+function today(){const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function parseD(s){if(!s)return null;const p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2]||1)}
+function fmt(s){const p=s.split('-');return p.length===3?`${p[0]}年${+p[1]}月${+p[2]}日`:`${p[0]}年${+p[1]}月`}
+function info(c){
+  const d=parseD(c.date);if(!d)return{days:Infinity,txt:'待公布',unit:''};
+  const days=Math.round((d-today())/864e5);
+  if(c.date.length===7){const m=Math.max(0,Math.round(days/30.4));return{days,txt:m<1?'本月':'约'+m,unit:m<1?'':'个月'}}
+  if(days<0)return{days,txt:'已过',unit:''};
+  return{days,txt:days===0?'今天':String(days),unit:days===0?'':'天'};
+}
+const isProj=c=>c.dtype==='proj'||(c.what||'').includes('推算');
+function sortKey(c){const d=parseD(c.date);if(!d)return 9e15;const t=d-today();return t<0?8e15+t:t}
+
+for(const l of LEVELS)$('#levels').insertAdjacentHTML('beforeend',`<button class="chip" data-lv="${l}" aria-pressed="false">${l}</button>`);
+for(const k in CATS)$('#cats').insertAdjacentHTML('beforeend',`<button class="chip" data-cat="${k}" aria-pressed="false">${CATS[k]}</button>`);
+
+function match(c){
+  if(st.must&&!c.must)return false;
+  if(st.star&&!stars.has(c.id))return false;
+  if(st.dated&&!c.date)return false;
+  if(st.lv.size&&!st.lv.has(c.level))return false;
+  if(st.cat.size&&!st.cat.has(c.cat))return false;
+  if(st.q){const h=(c.name+c.prov+(c.note||'')+CATS[c.cat]).toLowerCase();if(!st.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
+  return true;
+}
+
+function card(c){
+  const i=info(c);
+  const cls=c.dtype==='tbd'?'tbd':(isProj(c)?'proj':'');
+  const badge=c.dtype==='open'?'<span class="badge b-open">报名中</span>':c.dtype==='proj'?'<span class="badge b-proj">推算</span>':'<span class="badge b-tbd">待公布</span>';
+  const soon=c.date&&c.date.length===10&&i.days>=0&&i.days<=30;
+  const site=safeUrl(c.site);
+  const siteBtn=site?`<a class="btn" href="${esc(site)}" target="_blank" rel="noopener">官网</a>`
+    :`<a class="btn" href="https://www.baidu.com/s?wd=${encodeURIComponent(c.name+' 官网')}" target="_blank" rel="noopener">搜官网</a>`;
+  const cal=c.date?`<button class="btn" data-ics="${esc(c.id)}">加到日历 .ics</button><a class="btn" href="${esc(gcal(c))}" target="_blank" rel="noopener">Google 日历</a>`:'';
+  const src=c.src?(safeUrl(c.srcUrl)?`来源：<a href="${esc(c.srcUrl)}" target="_blank" rel="noopener">${esc(c.src)}</a>`:'来源：'+esc(c.src)):'';
+  return `<article class="card${soon?' soon':''}">
+    <div class="top"><h3>${esc(c.name)}</h3><button class="star" data-star="${esc(c.id)}" aria-pressed="${stars.has(c.id)}" aria-label="关注">${stars.has(c.id)?'★':'☆'}</button></div>
+    <div class="tags"><span class="tag lv">学校认定 ${esc(c.level)}</span>${c.plevel?`<span class="tag">省赛 ${esc(c.plevel)}</span>`:''}<span class="tag">${CATS[c.cat]}</span>${c.must?'<span class="tag must">必收</span>':''}</div>
+    ${c.prov?`<div class="prov">对应省赛/区域赛：${esc(c.prov)}${c.plevel?`（${esc(c.plevel)}）`:''}</div>`:''}
+    ${c.note?`<div class="prov">${esc(c.note)}</div>`:''}
+    <div class="date ${cls}">
+      <div class="cd">${esc(i.txt)}<small>${esc(i.unit)}</small></div>
+      <div class="dl">${c.date?esc(fmt(c.date))+' · '+esc(c.what):'待官方公布'}${badge}</div>
+      <div class="ds">${isProj(c)?'按上一届日期推算，请以官方通知为准':c.dtype==='tbd'?'有新消息时去官网确认':'官方日期'}</div>
+    </div>
+    <p class="ref">${esc(c.ref)}</p>
+    ${src?`<p class="src">${src}</p>`:''}
+    <div class="acts">${siteBtn}${cal}</div>
+  </article>`;
+}
+
+function render(){
+  const list=data.filter(match).sort((a,b)=>sortKey(a)-sortKey(b));
+  $('#list').innerHTML=list.length?list.map(card).join(''):'<div class="empty">没有符合条件的比赛，换个筛选试试。</div>';
+  const dated=list.filter(c=>c.date).length;
+  $('#count').textContent=`共 ${list.length} 项，其中 ${dated} 项有日期`;
+}
+
+function stats(){
+  const dated=data.filter(c=>c.date).length;
+  $('#stats').innerHTML=`<span>收录 ${data.length} 项</span><span>其中必收 ${data.filter(c=>c.must).length} 项</span><span>有日期 ${dated} 项</span><span>数据核对于 ${esc(window.DATA_CHECKED)}</span>`;
+  $('#checked').textContent=`数据核对于 ${window.DATA_CHECKED}。比赛通知每年都会变，报名前请再看一眼官网。`;
+  const up=data.filter(c=>c.date&&c.date.length===10&&info(c).days>=0).sort((a,b)=>sortKey(a)-sortKey(b))[0];
+  if(up){const i=info(up);$('#next').innerHTML=`<small>最近的截止${isProj(up)?'（推算）':''}</small><b>${esc(up.name)}</b><div class="big">${esc(i.txt)}<span>${esc(i.unit)} · ${esc(fmt(up.date))} ${esc(up.what)}</span></div>`}
+}
+
+function ymd(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function evDates(c){const d=parseD(c.date);const e=new Date(d);e.setDate(e.getDate()+1);return[ymd(d),ymd(e)]}
+function title(c){return `${c.name} ${c.what||''}${isProj(c)?'（预计）':''}`.replace(/（推算，官方未公布）/,'')}
+function desc(c){return `${c.date.length===7?'只知道大致月份，具体日期待官方公布。':''}${isProj(c)?'按上一届日期推算，以官方通知为准。':''}${c.ref} 官网：${c.site||'待查'}`}
+function gcal(c){const [a,b]=evDates(c);return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title(c))}&dates=${a}/${b}&details=${encodeURIComponent(desc(c))}`}
+function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
+function fold(l){let o='',s=l;while(s.length>60){o+=s.slice(0,60)+'\r\n ';s=s.slice(60)}return o+s}
+function vevent(c){const [a,b]=evDates(c);const now=new Date();const stamp=now.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  return ['BEGIN:VEVENT',`UID:${c.id}-${a}@gdut-cs-competitions`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${a}`,`DTEND;VALUE=DATE:${b}`,
+  fold('SUMMARY:'+icsEsc(title(c))),fold('DESCRIPTION:'+icsEsc(desc(c))),c.site?fold('URL:'+c.site):'',
+  'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P7D','DESCRIPTION:还有 7 天','END:VALARM',
+  'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P1D','DESCRIPTION:明天截止','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')}
+function ics(list){return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//gdut-cs-competitions//CN','CALSCALE:GREGORIAN','X-WR-CALNAME:计算机竞赛报名提醒',...list.map(vevent),'END:VCALENDAR'].join('\r\n')}
+
+let dl=null;
+try{if(window.claude&&window.claude.use)window.claude.use('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',3500)}
+async function save(name,text){
+  if(dl){try{await dl.save({filename:name,data:new Blob([text],{type:'text/calendar'})});toast('已保存日历文件，打开它就能导入日历');return}catch(e){}}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('如果没有开始下载，可以改用卡片上的 Google 日历按钮')}
+  catch(e){toast('这里没法下载文件，可以改用 Google 日历按钮')}
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.star){const id=t.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();render();return}
+  if(t.dataset.ics){const c=data.find(x=>x.id===t.dataset.ics);save(c.id+'.ics',ics([c]));return}
+  if(t.dataset.lv){st.lv.has(t.dataset.lv)?st.lv.delete(t.dataset.lv):st.lv.add(t.dataset.lv);t.setAttribute('aria-pressed',st.lv.has(t.dataset.lv));render();return}
+  if(t.dataset.cat){st.cat.has(t.dataset.cat)?st.cat.delete(t.dataset.cat):st.cat.add(t.dataset.cat);t.setAttribute('aria-pressed',st.cat.has(t.dataset.cat));render();return}
+  const map={fMust:'must',fStar:'star',fDated:'dated'};
+  if(map[t.id]){st[map[t.id]]=!st[map[t.id]];t.setAttribute('aria-pressed',st[map[t.id]]);render();return}
+  if(t.id==='exportAll'){const l=data.filter(match).filter(c=>c.date);if(!l.length){toast('当前筛选里没有带日期的比赛');return}save('计算机竞赛截止日期.ics',ics(l))}
+});
+$('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
+stats();render();
+}
+</script>
+</body>
+</html>
