@@ -244,11 +244,15 @@ function split(t){const out=[];let cur='',d=0;for(const ch of String(t)){if('（
 const lines=v=>`<ul class="ln">${(Array.isArray(v)?v:split(v)).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 // 推免加分
 function bonus(c){const b=(window.BONUS||{})[c.id];
-  if(!b)return lines(['不在推免加分目录里']);
-  if(b.miss)return lines([b.miss,'能不能加分，建议先问学院']);
-  const rows=b.rows.map(([l,v])=>`${l}：${v.join(' / ')}`);
-  rows.push('四个数依次是第一到第四等次');
-  rows.push(b.even?'3 人一队，每人同分':'这是排第 1 的成员，第 2 到第 6 名依次按 7 成、5 成、3 成、2 成、1 成算');
+  const form=c.team?[`参赛形式：${c.team}`]:[];
+  if(!b)return lines([...form,'不在推免加分目录里']);
+  if(b.miss)return lines([...form,b.miss,'能不能加分，建议先问学院']);
+  const rows=[...form,...b.rows.map(([l,v])=>`${l}：${v.join(' / ')}`),'四个数依次是第一到第四等次'];
+  const share='第 2 到第 6 名依次按 7 成、5 成、3 成、2 成、1 成算';
+  if(b.even)rows.push('3 人一队，每人同分');
+  else if(c.teamType==='solo')rows.push('个人赛，获奖本人拿这个分');
+  else if(c.teamType==='mixed')rows.push(`个人赛项本人拿这个分；团队赛项这是排第 1 的成员，${share}`);
+  else rows.push(`这是排第 1 的成员，${share}${c.soloOk?'；一个人参赛就拿这个分':''}`);
   return lines(rows)+`<small>目录编号 ${esc(b.code)}。哪个奖算第几等次以学院审核为准；成功参赛奖、优秀奖、优胜奖、入围奖不加分</small>`}
 const link=(t,u)=>safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
 
@@ -327,7 +331,7 @@ $('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
 top();render();
 
 // 在线更新：官网通知变了，数据写在 db 的 updates 集合里，同 id 覆盖内置数据，不用重新发布页面
-const FIELDS=['name','level','prov','plevel','cat','online','site','dtype','date','what','ref','src','srcUrl','note','topic','deliver','ai','aiNote','aiSrc','aiUrl'];
+const FIELDS=['name','level','prov','plevel','cat','online','site','dtype','date','what','ref','src','srcUrl','note','topic','deliver','ai','aiNote','aiSrc','aiUrl','team','teamType'];
 function clean(o){const r={};for(const k of FIELDS){const v=o[k];if(typeof v==='string'&&v.length<2000)r[k]=v}
   if(r.date&&!/^\d{4}-\d{2}(-\d{2})?$/.test(r.date))delete r.date;
   if(r.dtype&&!ST[r.dtype])delete r.dtype;if(r.ai&&!AI[r.ai])delete r.ai;if(r.level&&!LEVELS.includes(r.level))delete r.level;if(r.cat&&!CATS[r.cat])delete r.cat;
