@@ -81,6 +81,7 @@ main .in{padding-top:22px;padding-bottom:64px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .tag{font-size:12px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
 .tag.lv{border-color:var(--mute);color:var(--ink);font-weight:500}
+.tag.on{border-color:var(--ink);color:var(--ink)}
 .tag.must{background:var(--pinkBg);color:var(--pinkInk);border-color:transparent}
 .side{display:flex;align-items:center;gap:10px}
 .go{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;white-space:nowrap}
@@ -141,6 +142,7 @@ footer b{color:var(--ink);font-weight:600}
       <input id="q" type="search" placeholder="搜比赛，如 蓝桥、建模、安全、设计" aria-label="搜索比赛">
       <button class="chip" id="fMust" aria-pressed="false">必收 15 项</button>
       <button class="chip" id="fAi" aria-pressed="false">能用 AI</button>
+      <button class="chip" id="fOnline" aria-pressed="false">线上</button>
       <button class="chip" id="fStar" aria-pressed="false">我的关注</button>
       <button class="chip" id="fDated" aria-pressed="false">有日期的</button>
     </div>
@@ -191,7 +193,7 @@ const safeUrl=u=>/^https:\/\//.test(u||'')?u:'';
 let stars=new Set();
 try{stars=new Set(JSON.parse(localStorage.getItem('cs-comp-stars')||'[]'))}catch(e){}
 const saveStars=()=>{try{localStorage.setItem('cs-comp-stars',JSON.stringify([...stars]))}catch(e){}};
-const st={q:'',must:false,ai:false,star:false,dated:false,lv:new Set(),cat:new Set()};
+const st={q:'',must:false,ai:false,online:false,star:false,dated:false,lv:new Set(),cat:new Set()};
 const opened=new Set();
 
 // 北京时间（UTC+8）
@@ -219,11 +221,12 @@ for(const k in CATS)$('#cats').insertAdjacentHTML('beforeend',`<button class="ch
 function match(c){
   if(st.must&&!c.must)return false;
   if(st.ai&&!(c.ai==='yes'||c.ai==='part'))return false;
+  if(st.online&&!c.online)return false;
   if(st.star&&!stars.has(c.id))return false;
   if(st.dated&&!c.date)return false;
   if(st.lv.size&&!st.lv.has(c.level))return false;
   if(st.cat.size&&!st.cat.has(c.cat))return false;
-  if(st.q){const h=[c.name,c.prov,c.note,c.topic,c.deliver,CATS[c.cat]].join(' ').toLowerCase();if(!st.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
+  if(st.q){const h=[c.name,c.prov,c.online,c.note,c.topic,c.deliver,CATS[c.cat]].join(' ').toLowerCase();if(!st.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
   return true;
 }
 // 详情标题的小图标
@@ -254,7 +257,7 @@ function item(c){
       <div>
         <div class="nm">${esc(c.name)}</div>
         ${c.topic?`<div class="sub">${esc(c.topic)}</div>`:''}
-        <div class="tags"><span class="tag lv">${esc(c.level)}</span>${c.plevel&&c.plevel!=='-'?`<span class="tag">省赛 ${esc(c.plevel)}</span>`:''}<span class="tag">${esc(CATS[c.cat]||'')}</span>${c.must?'<span class="tag must">必收</span>':''}</div>
+        <div class="tags"><span class="tag lv">${esc(c.level)}</span>${c.plevel&&c.plevel!=='-'?`<span class="tag">省赛 ${esc(c.plevel)}</span>`:''}<span class="tag">${esc(CATS[c.cat]||'')}</span>${c.online?`<span class="tag on">${esc(c.online)}</span>`:''}${c.must?'<span class="tag must">必收</span>':''}</div>
       </div>
       <div class="side">${siteBtn}<span class="ai ${esc(c.ai||'unk')}">${AI[c.ai]||AI.unk}</span>
         <button class="star" data-star="${esc(c.id)}" aria-pressed="${stars.has(c.id)}" aria-label="关注">${stars.has(c.id)?'★':'☆'}</button>
@@ -302,11 +305,11 @@ document.addEventListener('click',e=>{
   if(t.dataset.star){e.stopPropagation();const id=t.dataset.star;stars.has(id)?stars.delete(id):stars.add(id);saveStars();t.setAttribute('aria-pressed',stars.has(id));t.textContent=stars.has(id)?'★':'☆';if(st.star)render();return}
   if(t.dataset.open){toggle(t.dataset.open);return}
   if(t.dataset.go){const id=t.dataset.go;let el=document.getElementById('c-'+id);
-    if(!el){for(const k of ['must','ai','star','dated'])st[k]=false;st.q='';st.lv.clear();st.cat.clear();$('#q').value='';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));render();el=document.getElementById('c-'+id)}
+    if(!el){for(const k of ['must','ai','online','star','dated'])st[k]=false;st.q='';st.lv.clear();st.cat.clear();$('#q').value='';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));render();el=document.getElementById('c-'+id)}
     if(!opened.has(id))toggle(id);el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');return}
   if(t.dataset.lv){st.lv.has(t.dataset.lv)?st.lv.delete(t.dataset.lv):st.lv.add(t.dataset.lv);t.setAttribute('aria-pressed',st.lv.has(t.dataset.lv));render();return}
   if(t.dataset.cat){st.cat.has(t.dataset.cat)?st.cat.delete(t.dataset.cat):st.cat.add(t.dataset.cat);t.setAttribute('aria-pressed',st.cat.has(t.dataset.cat));render();return}
-  const map={fMust:'must',fAi:'ai',fStar:'star',fDated:'dated'};
+  const map={fMust:'must',fAi:'ai',fOnline:'online',fStar:'star',fDated:'dated'};
   if(map[t.id]){st[map[t.id]]=!st[map[t.id]];t.setAttribute('aria-pressed',st[map[t.id]]);render();return}
 });
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('[data-open]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();toggle(t.dataset.open)}});
@@ -314,7 +317,7 @@ $('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
 top();render();
 
 // 在线更新：官网通知变了，数据写在 db 的 updates 集合里，同 id 覆盖内置数据，不用重新发布页面
-const FIELDS=['name','level','prov','plevel','cat','site','dtype','date','what','ref','src','srcUrl','note','topic','deliver','ai','aiNote','aiSrc','aiUrl'];
+const FIELDS=['name','level','prov','plevel','cat','online','site','dtype','date','what','ref','src','srcUrl','note','topic','deliver','ai','aiNote','aiSrc','aiUrl'];
 function clean(o){const r={};for(const k of FIELDS){const v=o[k];if(typeof v==='string'&&v.length<2000)r[k]=v}
   if(r.date&&!/^\d{4}-\d{2}(-\d{2})?$/.test(r.date))delete r.date;
   if(r.dtype&&!ST[r.dtype])delete r.dtype;if(r.ai&&!AI[r.ai])delete r.ai;if(r.level&&!LEVELS.includes(r.level))delete r.level;if(r.cat&&!CATS[r.cat])delete r.cat;
