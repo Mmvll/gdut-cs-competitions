@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>计算机竞赛报名提醒</title>
-<meta name="claude:search" content="面向广东工业大学计算机专业学生的竞赛报名提醒页，日期按北京时间。按报名截止日期排序列出学校认定的竞赛，显示倒计时、学校认定级别和省赛级别，展开可看比赛考什么、要交什么、能不能用 AI。顶部有未来一年的截止时间轴，可筛选、搜索、关注，并把日期导出到日历。类似竞赛日历或报名倒计时清单。">
+<meta name="claude:search" content="面向广东工业大学计算机专业学生的竞赛报名提醒页，日期按北京时间。按报名截止日期排序列出学校认定的竞赛，显示倒计时、学校认定级别和省赛级别，展开可看比赛考什么、要交什么、能不能用 AI。顶部有未来一年的截止时间轴，可筛选、搜索、关注。类似竞赛日历或报名倒计时清单。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -64,8 +64,6 @@ h1{font:500 clamp(34px,5.2vw,54px)/1.1 var(--serif);margin:0 0 16px;letter-spaci
 /* 列表 */
 main .in{padding-top:22px;padding-bottom:64px}
 .sum{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px;color:var(--mute);font-size:14px}
-.btn{display:inline-flex;align-items:center;min-height:40px;padding:6px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;text-decoration:none;font-size:14px;white-space:nowrap}
-.btn:hover{border-color:var(--ink)}
 .item{border-bottom:1px solid var(--line)}
 .item.flash{animation:fl 1.6s}
 @keyframes fl{0%,40%{background:var(--pinkBg)}100%{background:transparent}}
@@ -105,20 +103,19 @@ main .in{padding-top:22px;padding-bottom:64px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px 28px;margin-bottom:16px}
 .fact h4{margin:0 0 4px;font:500 14px var(--serif);color:var(--mute)}
 .fact p{margin:0;font-size:15px}
+.ln{list-style:none;margin:0;padding:0;font-size:15px}.ln li+li{margin-top:2px}
 .fact small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
 .dbox{background:var(--soft);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:15px}
 .dbox b{font-weight:600}
 .dbox .st{display:inline-block;font-size:12px;border-radius:999px;padding:0 8px;margin-left:6px;vertical-align:1px}
 .st.o{background:var(--ink);color:var(--bg)}.st.p{box-shadow:inset 0 0 0 1px var(--mute);color:var(--mute)}.st.t{color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
 .dbox p{margin:6px 0 0;color:var(--mute);font-size:14px}
-.acts{display:flex;flex-wrap:wrap;gap:8px}
 .empty{padding:48px 0;text-align:center;color:var(--mute)}
 
 footer{background:var(--ice);font-size:14px;color:var(--mute)}
 footer .in{padding-top:28px;padding-bottom:36px;display:grid;gap:10px}
 footer b{color:var(--ink);font-weight:600}
 .lg{display:flex;flex-wrap:wrap;gap:8px 22px}
-#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:min(92vw,520px);display:none;z-index:20}
 </style>
 </head>
 <body>
@@ -176,7 +173,6 @@ footer b{color:var(--ink);font-weight:600}
     <div>所有日期均为北京时间（UTC+8）。级别来自学校细则附件 1，每条日期和 AI 规定都附了来源。</div>
   </div>
 </footer>
-<div id="toast" role="status"></div>
 
 <script src="data.js"></script>
 <script>
@@ -228,6 +224,10 @@ function match(c){
   if(st.q){const h=[c.name,c.prov,c.note,c.topic,c.deliver,CATS[c.cat]].join(' ').toLowerCase();if(!st.q.toLowerCase().split(/\s+/).every(w=>h.includes(w)))return false}
   return true;
 }
+// 按句号、分号、逗号分行（括号里的不拆）
+function split(t){const out=[];let cur='',d=0;for(const ch of String(t)){if('（('.includes(ch))d++;if('）)'.includes(ch))d=Math.max(0,d-1);
+  if(!d&&'；;。，,'.includes(ch)){if(cur.trim())out.push(cur.trim());cur='';continue}cur+=ch}if(cur.trim())out.push(cur.trim());return out}
+const lines=v=>`<ul class="ln">${(Array.isArray(v)?v:split(v)).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
 const link=(t,u)=>safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
 
 function item(c){
@@ -236,8 +236,7 @@ function item(c){
   const when=c.date?(c.date.length===10?`${+c.date.slice(5,7)}月${+c.date.slice(8)}日`:`${+c.date.slice(5,7)}月`):'';
   const site=safeUrl(c.site);
   const siteBtn=site?`<a class="go" href="${esc(site)}" target="_blank" rel="noopener">官网</a>`
-    :`<a class="go" href="https://www.baidu.com/s?wd=${encodeURIComponent(c.name+' 官网')}" target="_blank" rel="noopener">搜官网</a>`;
-  const cal=c.date?`<button class="btn" data-ics="${esc(c.id)}">加到日历 .ics</button><a class="btn" href="${esc(gcal(c))}" target="_blank" rel="noopener">Google 日历</a>`:'';
+    :`<a class="go" href="https://www.google.com/search?q=${encodeURIComponent(c.name+' 官网')}" target="_blank" rel="noopener">搜官网</a>`;
   const open=opened.has(c.id);
   return `<article class="item${open?' open':''}" id="c-${esc(c.id)}">
     <div class="head" role="button" tabindex="0" aria-expanded="${open}" data-open="${esc(c.id)}">
@@ -255,12 +254,11 @@ function item(c){
       <div class="dbox"><b>${c.date?esc(fmt(c.date))+'　'+esc(c.what||''):'下一届日期待官方公布'}</b><span class="st ${s[1]}">${s[0]}</span>
         <p>${esc(c.ref||'')}${c.src?`　来源：${link(c.src,c.srcUrl)}`:''}</p></div>
       <div class="facts">
-        <div class="fact"><h4>考什么</h4><p>${esc(c.topic||'—')}</p></div>
-        <div class="fact"><h4>要做 / 要交什么</h4><p>${esc(c.deliver||'—')}</p></div>
-        <div class="fact"><h4>能不能用 AI · ${AI[c.ai]||AI.unk}</h4><p>${esc(c.aiNote||'未见官方说明')}</p>${c.aiSrc?`<small>依据：${link(c.aiSrc,c.aiUrl)}</small>`:''}</div>
-        <div class="fact"><h4>学校认定</h4><p>${esc(c.level)}${c.prov?`；对应省赛 ${esc(c.prov)}${c.plevel&&c.plevel!=='-'?`（${esc(c.plevel)}）`:''}`:''}</p>${c.note?`<small>${esc(c.note)}</small>`:''}</div>
+        <div class="fact"><h4>考什么</h4>${lines(c.topic||'—')}</div>
+        <div class="fact"><h4>要做 / 要交什么</h4>${lines(c.deliver||'—')}</div>
+        <div class="fact"><h4>能不能用 AI · ${AI[c.ai]||AI.unk}</h4>${lines(c.aiNote||'未见官方说明')}${c.aiSrc?`<small>依据：${link(c.aiSrc,c.aiUrl)}</small>`:''}</div>
+        <div class="fact"><h4>学校认定</h4>${lines([c.level,c.prov?`对应省赛：${c.prov}${c.plevel&&c.plevel!=='-'?`（${c.plevel}）`:''}`:''].filter(Boolean))}${c.note?`<small>${esc(c.note)}</small>`:''}</div>
       </div>
-      ${cal?`<div class="acts">${cal}</div>`:''}
     </div>
   </article>`;
 }
@@ -287,30 +285,6 @@ function top(){
   $('#tl').innerHTML=cols.join('');
 }
 
-// 日历（日期按北京时间，全天事件）
-function ymd(t){const d=new Date(t);return d.getUTCFullYear()+String(d.getUTCMonth()+1).padStart(2,'0')+String(d.getUTCDate()).padStart(2,'0')}
-function evDates(c){const d=parseD(c.date);return[ymd(d),ymd(d+DAY)]}
-function title(c){return `${c.name} ${c.what||''}${isProj(c)?'（预计）':''}`.replace(/（推算[^）]*）/,'').trim()}
-function desc(c){return `日期为北京时间。${c.date.length===7?'只知道大致月份，具体日期待官方公布。':''}${isProj(c)?'按上一届日期推算，以官方通知为准。':''}${c.ref||''} 官网：${c.site||'待查'}`}
-function gcal(c){const [a,b]=evDates(c);return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title(c))}&dates=${a}/${b}&details=${encodeURIComponent(desc(c))}`}
-function icsEsc(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n')}
-function fold(l){let o='',s=l;while(s.length>60){o+=s.slice(0,60)+'\r\n ';s=s.slice(60)}return o+s}
-function vevent(c){const [a,b]=evDates(c);const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
-  return ['BEGIN:VEVENT',`UID:${c.id}-${a}@gdut-cs-competitions`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${a}`,`DTEND;VALUE=DATE:${b}`,
-  fold('SUMMARY:'+icsEsc(title(c))),fold('DESCRIPTION:'+icsEsc(desc(c))),safeUrl(c.site)?fold('URL:'+c.site):'',
-  'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P7D','DESCRIPTION:还有 7 天','END:VALARM',
-  'BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-P1D','DESCRIPTION:明天截止','END:VALARM','END:VEVENT'].filter(Boolean).join('\r\n')}
-function ics(list){return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//gdut-cs-competitions//CN','CALSCALE:GREGORIAN','X-WR-CALNAME:计算机竞赛报名提醒（北京时间）',...list.map(vevent),'END:VCALENDAR'].join('\r\n')}
-
-let dl=null;
-try{window.claude?.use?.('downloads').then(x=>{dl=x}).catch(()=>{})}catch(e){}
-function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',3500)}
-async function save(name,text){
-  if(dl){try{await dl.save({filename:name,data:new Blob([text],{type:'text/calendar'})});toast('已保存日历文件，打开它就能导入日历');return}catch(e){}}
-  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/calendar;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('如果没有开始下载，可以改用 Google 日历按钮')}
-  catch(e){toast('这里没法下载文件，可以改用 Google 日历按钮')}
-}
-
 function toggle(id){opened.has(id)?opened.delete(id):opened.add(id);const el=document.getElementById('c-'+id);if(el){el.classList.toggle('open');el.querySelector('.head').setAttribute('aria-expanded',opened.has(id))}}
 document.addEventListener('click',e=>{
   if(e.target.closest('a'))return;
@@ -320,7 +294,6 @@ document.addEventListener('click',e=>{
   if(t.dataset.go){const id=t.dataset.go;let el=document.getElementById('c-'+id);
     if(!el){for(const k of ['must','ai','star','dated'])st[k]=false;st.q='';st.lv.clear();st.cat.clear();$('#q').value='';document.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed','false'));render();el=document.getElementById('c-'+id)}
     if(!opened.has(id))toggle(id);el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');return}
-  if(t.dataset.ics){const c=data.find(x=>x.id===t.dataset.ics);save(c.id+'.ics',ics([c]));return}
   if(t.dataset.lv){st.lv.has(t.dataset.lv)?st.lv.delete(t.dataset.lv):st.lv.add(t.dataset.lv);t.setAttribute('aria-pressed',st.lv.has(t.dataset.lv));render();return}
   if(t.dataset.cat){st.cat.has(t.dataset.cat)?st.cat.delete(t.dataset.cat):st.cat.add(t.dataset.cat);t.setAttribute('aria-pressed',st.cat.has(t.dataset.cat));render();return}
   const map={fMust:'must',fAi:'ai',fStar:'star',fDated:'dated'};
