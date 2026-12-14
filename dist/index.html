@@ -385,14 +385,8 @@ const lines=v=>`<ul class="ln">${(Array.isArray(v)?v:split(v)).map(x=>`<li>${esc
 function bonus(c){const b=(window.BONUS||{})[c.id];
   const form=c.team?[`参赛形式：${c.team}`]:[];
   if(!b)return lines([...form,'不在推免加分目录里']);
-  if(b.miss)return lines([...form,b.miss,'能不能加分，建议先问学院']);
-  const rows=[...form,...b.rows.map(([l,v])=>`${l}：${v.join(' / ')}`),'四个数依次是第一到第四等次'];
-  const share='第 2 到第 6 名依次按 7 成、5 成、3 成、2 成、1 成算';
-  if(b.even)rows.push('3 人一队，每人同分');
-  else if(c.teamType==='solo')rows.push('个人赛，获奖本人拿这个分');
-  else if(c.teamType==='mixed')rows.push(`个人赛项本人拿这个分；团队赛项这是排第 1 的成员，${share}`);
-  else rows.push(`这是排第 1 的成员，${share}${c.soloOk?'；一个人参赛就拿这个分':''}`);
-  return lines(rows)+`<small>目录编号 ${esc(b.code)}。哪个奖算第几等次以学院审核为准；成功参赛奖、优秀奖、优胜奖、入围奖不加分</small>`}
+  if(b.miss)return lines([...form,'目录里没有这个赛道']);
+  return lines([...form,`目录编号：${b.code}`])}
 const link=(t,u)=>safeUrl(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
 
 function item(c){
