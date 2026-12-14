@@ -1,4 +1,4 @@
-# 计算机竞赛报名提醒
+# 竞赛报名提醒
 
 网站：https://mmvll.github.io/gdut-cs-competitions/ （GitHub Pages，从 main 分支的 docs/ 目录发布；运行 build.py 会同时更新 dist/ 和 docs/）
 
