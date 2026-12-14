@@ -7,4 +7,8 @@ out = html.replace('<script src="data.js"></script>', '<script>\n' + data + '\n<
 assert out != html, 'data.js 引用没找到'
 (root / 'dist').mkdir(exist_ok=True)
 (root / 'dist/index.html').write_text(out, encoding='utf-8')
-print('dist/index.html', len(out), 'bytes')
+# docs/ 是 GitHub Pages 发布的目录
+(root / 'docs').mkdir(exist_ok=True)
+(root / 'docs/index.html').write_text(out, encoding='utf-8')
+(root / 'docs/.nojekyll').write_text('', encoding='utf-8')
+print('dist/index.html + docs/index.html', len(out), 'bytes')

@@ -1,5 +1,7 @@
 # 计算机竞赛报名提醒
 
+网站：https://mmvll.github.io/gdut-cs-competitions/ （GitHub Pages，从 main 分支的 docs/ 目录发布；运行 build.py 会同时更新 dist/ 和 docs/）
+
 面向广东工业大学计算机专业学生的竞赛报名提醒网页。比赛范围和级别来自《广东工业大学大学生竞赛级别细则（2025 修订版）》附件 1，日期来自各比赛官网或官方通知的转发，每条都写了来源。
 
 ## 功能
