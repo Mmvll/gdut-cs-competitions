@@ -60,8 +60,11 @@ h1{font:500 clamp(34px,5.2vw,54px)/1.1 var(--serif);margin:0 0 16px;letter-spaci
 #q{flex:1 1 240px;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;background:var(--bg);font-size:16px}
 .chip{min-height:36px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 13px;cursor:pointer;font-size:14px;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.lbl{font-size:13px;color:var(--mute);margin-right:2px;white-space:nowrap}
-@media(max-width:640px){.bar{position:static}.sc{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{flex:none}}
+.sc{flex-wrap:nowrap;align-items:flex-start}
+.sc .lbl{line-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;flex:1;min-width:0}
+.lbl{flex:none;width:4.6em;font-size:13px;color:var(--mute);white-space:nowrap}
+@media(max-width:640px){.bar{position:static}.sc{overflow-x:auto;padding-bottom:4px}.sc .chips{flex-wrap:nowrap}.chip{flex:none}}
 
 /* 列表 */
 main .in{padding-top:22px;padding-bottom:64px}
@@ -143,15 +146,15 @@ footer b{color:var(--ink);font-weight:600}
     <div class="row">
       <input id="q" type="search" placeholder="搜比赛，如 蓝桥、建模、安全、设计" aria-label="搜索比赛">
     </div>
-    <div class="row sc">
+    <div class="row sc"><span class="lbl">筛选</span><div class="chips">
       <button class="chip" id="fMust" aria-pressed="false">必收 15 项</button>
       <button class="chip" id="fAi" aria-pressed="false">能用 AI</button>
       <button class="chip" id="fOnline" aria-pressed="false">线上</button>
       <button class="chip" id="fStar" aria-pressed="false">我的关注</button>
       <button class="chip" id="fDated" aria-pressed="false">有日期的</button>
-    </div>
-    <div class="row sc" id="levels"><span class="lbl">学校认定</span></div>
-    <div class="row sc" id="cats"><span class="lbl">方向</span></div>
+    </div></div>
+    <div class="row sc"><span class="lbl">学校认定</span><div class="chips" id="levels"></div></div>
+    <div class="row sc"><span class="lbl">方向</span><div class="chips" id="cats"></div></div>
   </div>
 </div>
 
